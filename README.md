@@ -82,7 +82,7 @@ agentes (priorización, handoff, borradores solo con autorización) y API (valid
 Con la aplicación en ejecución:
 
 ```bash
-pip install playwright && playwright install chromium
+pip install -r requirements-dev.txt && playwright install chromium
 python -m backend.seed --reset   # el recorrido crea registros de prueba
 python tools/capture_evidence.py
 ```
@@ -142,3 +142,12 @@ tools/             script de captura de evidencias
 - SQLite para facilitar la ejecución; para producción se recomienda PostgreSQL.
 - La rotación de inventario reconstruye el inventario inicial/final a partir de ventas y recepciones; no considera los
   ajustes manuales de inventario.
+
+### Informe
+
+```bash
+python tools/build_report.py --repo-url https://github.com/<usuario>/<repositorio>
+```
+
+Genera `informe/Informe_Trabajo_Final_FSI.pdf` con las cifras actuales de la base de datos, el resultado real de `pytest`
+y las capturas de `docs/capturas/`.

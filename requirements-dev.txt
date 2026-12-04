@@ -1,0 +1,3 @@
+-r requirements.txt
+# Herramientas para generar evidencias y el informe (no necesarias para ejecutar la aplicación)
+playwright==1.49.1

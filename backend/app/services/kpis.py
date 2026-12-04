@@ -82,8 +82,11 @@ class KpiService:
         sales = by_key["ventas_totales"]
         if sales.previous_value:
             change = (sales.value - sales.previous_value) / sales.previous_value * 100
-            trend = "crecieron" if change >= 0 else "cayeron"
-            notes.append(f"Las ventas {trend} {abs(change):.1f}% frente al periodo anterior de igual duración.")
+            if abs(change) < 1:
+                notes.append(f"Las ventas se mantuvieron estables ({change:+.2f}%) frente al periodo anterior de igual duración.")
+            else:
+                trend = "crecieron" if change > 0 else "cayeron"
+                notes.append(f"Las ventas {trend} {abs(change):.1f}% frente al periodo anterior de igual duración.")
         margin = by_key["margen_bruto"].value
         notes.append(f"El margen bruto es {margin:.1f}%" + (" (saludable para retail de alimentos)." if margin >= 20 else " (por debajo del 20% de referencia)."))
         stock = by_key["nivel_agotamiento"]

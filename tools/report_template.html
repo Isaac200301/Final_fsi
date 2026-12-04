@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe MercaRío ERP</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  @page { size: Letter; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+  h1 { font-size: 16pt; color: #12467f; border-bottom: 2px solid #12467f; padding-bottom: 4px; margin-top: 22px; page-break-after: avoid; }
+  h2 { font-size: 12.5pt; color: #12467f; margin: 14px 0 6px; page-break-after: avoid; }
+  p, li { text-align: justify; }
+  p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9pt; }
+  th, td { border: 1px solid #b8c4d2; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e8eef6; }
+  td.num { text-align: right; white-space: nowrap; }
+  tr, figure, .mermaid { page-break-inside: avoid; }
+  .cover { height: 22cm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
+  .cover h1 { border: none; font-size: 26pt; margin: 0 0 8px; }
+  .cover .sub { font-size: 14pt; color: #444; margin-bottom: 40px; }
+  .cover p { text-align: center; margin: 4px; font-size: 12pt; }
+  figure { margin: 8px 0 14px; }
+  figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 10.3cm; border: 1px solid #ccd; }
+  figure.tall img { max-height: 20cm; }
+  table { break-inside: avoid; }
+  figcaption { font-size: 9pt; margin-bottom: 4px; }
+  .mermaid { text-align: center; margin: 8px 0; }
+  code { font-size: 9pt; background: #f1f3f6; padding: 0 3px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>MercaRío ERP</h1>
+  <div class="sub">Sistema de información empresarial inteligente para una cadena de supermercados</div>
+  <p><strong>Trabajo final de semestre</strong></p>
+  <p>Asignatura: Fundamentos de Sistemas de Información</p>
+  <p>Universidad de Antioquia</p>
+  <p style="margin-top:30px">Integrante: {{AUTHOR}}</p>
+  <p style="font-size:10pt">Trabajo individual: el integrante asumió los roles de análisis del negocio, backend, frontend, agentes, pruebas y documentación.</p>
+  <p style="margin-top:30px">{{DATE}}</p>
+</section>
+
+<h1>Contenido</h1>
+<ol>
+  <li>Resumen ejecutivo</li><li>Organización ficticia y problema empresarial</li><li>Justificación del sistema seleccionado (ERP)</li>
+  <li>Objetivos general y específicos</li><li>Requerimientos funcionales y no funcionales</li><li>Tecnologías utilizadas y justificación</li>
+  <li>Modelo de datos</li><li>Módulos implementados</li><li>Diseño y funcionamiento del chatbot</li><li>Agentes inteligentes</li>
+  <li>Definición, fórmulas y análisis de los KPI</li><li>Evidencias gráficas de la aplicación funcionando</li>
+  <li>Pruebas realizadas y resultados</li><li>Uso de herramientas de IA durante el desarrollo</li>
+  <li>Limitaciones, riesgos y aspectos de seguridad</li><li>Conclusiones y posibles mejoras</li>
+  <li>Repositorio GitHub</li><li>Instrucciones para ejecutar y probar la solución</li>
+</ol>
+
+<h1>1. Resumen ejecutivo</h1>
+<p>Se desarrolló <strong>MercaRío ERP</strong>, un prototipo funcional de planificación de recursos empresariales para una cadena
+ficticia de supermercados con cuatro sucursales. Integra la gestión de productos, proveedores y clientes; el inventario por
+sucursal; dos flujos de negocio completos (venta y abastecimiento mediante órdenes de compra); un dashboard gerencial con ocho
+KPI calculados desde la base de datos; reportes exportables; un chatbot que responde en lenguaje natural consultando funciones
+de negocio reales; y dos agentes de IA (Analista de inventario y Analista comercial) que interactúan mediante un traspaso
+estructurado de hallazgos.</p>
+<p>Con los datos de demostración, en el periodo {{PERIOD_START}} a {{PERIOD_END}} las ventas suman <strong>{{SALES}}</strong>
+({{GROWTH}} frente al periodo anterior), el margen bruto es <strong>{{MARGIN}}</strong>, el nivel de agotamiento es {{STOCKOUT}} y el
+cumplimiento de pedidos de proveedores es {{FULFILLMENT}}. La solución supera {{TEST_COUNT}} pruebas automatizadas y se ejecuta
+localmente con un solo comando.</p>
+
+<h1>2. Organización ficticia y problema empresarial</h1>
+<p><strong>MercaRío S.A.S.</strong> (ficticia) es una cadena de supermercados con sucursales en Laureles (Medellín), Envigado, Bello y
+Rionegro. Vende 36 referencias en siete categorías y se abastece de seis proveedores. Cada sucursal gestionaba su inventario y
+sus pedidos en hojas de cálculo independientes, sin información consolidada.</p>
+<p>Problemas identificados (escenario A del enunciado):</p>
+<ul>
+  <li><strong>Agotamiento de productos de alta demanda</strong>: no hay alertas cuando las existencias caen por debajo del mínimo.</li>
+  <li><strong>Exceso de inventario y baja rotación</strong>: productos que inmovilizan capital sin que se detecte.</li>
+  <li><strong>Retrasos en el abastecimiento</strong>: no se mide si los proveedores entregan a tiempo.</li>
+  <li><strong>Falta de información consolidada</strong> de ventas y rentabilidad por sucursal.</li>
+  <li><strong>Demoras en la atención de preguntas</strong> de empleados y directivos sobre el estado del negocio.</li>
+</ul>
+
+<h1>3. Justificación del sistema seleccionado: ERP</h1>
+<p>Los problemas centrales son operativos y transversales: involucran ventas, inventario, compras y proveedores al mismo tiempo.
+Un <strong>ERP</strong> integra esos procesos sobre una única base de datos, de modo que una venta descuenta inventario, una
+recepción de compra lo repone y los indicadores se calculan sobre datos consistentes. Un CRM se centraría en la relación con el
+cliente y no resolvería el agotamiento ni el abastecimiento. Aun así, el sistema incluye la gestión de clientes y el indicador de
+clientes recurrentes como base para una futura extensión CRM.</p>
+
+<h1>4. Objetivos</h1>
+<h2>Objetivo general</h2>
+<p>Diseñar, desarrollar y validar un ERP funcional para la cadena MercaRío que integre gestión de datos, flujos de venta y
+abastecimiento, un chatbot, dos agentes de IA y un dashboard analítico para apoyar la operación y la toma de decisiones.</p>
+<h2>Objetivos específicos</h2>
+<ol>
+  <li>Identificar la problemática de inventario, abastecimiento e información consolidada, y definir requerimientos funcionales y no funcionales.</li>
+  <li>Diseñar una arquitectura por capas que integre interfaz, datos, lógica de negocio e IA.</li>
+  <li>Implementar el módulo ERP con operaciones CRUD y dos flujos de negocio completos.</li>
+  <li>Incorporar un chatbot que responda con datos reales y declare cuando no tiene información.</li>
+  <li>Integrar dos agentes con responsabilidades diferenciadas y un mecanismo de interacción definido.</li>
+  <li>Construir un dashboard con ocho KPI, gráficos, filtros e interpretación.</li>
+  <li>Usar herramientas de generación de código con IA y evaluar críticamente sus resultados.</li>
+  <li>Documentar la solución y demostrar su funcionamiento con evidencias verificables y un repositorio.</li>
+</ol>
+
+<h1>5. Requerimientos</h1>
+<h2>Requerimientos funcionales</h2>
+<table>
+  <tr><th>ID</th><th>Requerimiento</th><th>Implementación</th></tr>
+  <tr><td>RF1</td><td>CRUD de productos, proveedores y clientes</td><td>Módulos Productos, Proveedores y Clientes</td></tr>
+  <tr><td>RF2</td><td>Consultar y ajustar existencias por sucursal</td><td>Módulo Inventario; ajuste con motivo obligatorio</td></tr>
+  <tr><td>RF3</td><td>Registrar ventas validando existencias</td><td>Módulo Ventas; transacción atómica</td></tr>
+  <tr><td>RF4</td><td>Gestionar órdenes de compra con aprobación humana</td><td>Módulo Compras: BORRADOR → PENDIENTE → RECIBIDA / CANCELADA</td></tr>
+  <tr><td>RF5</td><td>Dashboard con al menos seis KPI, gráficos y filtros</td><td>8 KPI, 4 gráficos, filtros de periodo y sucursal</td></tr>
+  <tr><td>RF6</td><td>Consultar o exportar reportes</td><td>CSV de ventas por producto y de reposición sugerida</td></tr>
+  <tr><td>RF7</td><td>Chatbot sobre el negocio</td><td>Llamadas a funciones (LLM) o enrutador de intenciones</td></tr>
+  <tr><td>RF8</td><td>Dos agentes de IA integrados</td><td>Analista de inventario y Analista comercial, con ejecución coordinada</td></tr>
+  <tr><td>RF9</td><td>Trazabilidad de operaciones y agentes</td><td>Bitácora y registro de ejecuciones de agentes</td></tr>
+</table>
+<h2>Requerimientos no funcionales</h2>
+<table>
+  <tr><th>Atributo</th><th>Cómo se cumple</th></tr>
+  <tr><td>Usabilidad</td><td>Navegación lateral consistente, formularios modales, mensajes en español, diseño adaptable.</td></tr>
+  <tr><td>Seguridad</td><td>Validación en servidor (Pydantic), escape de HTML en el cliente, consultas parametrizadas, credenciales solo en variables de entorno.</td></tr>
+  <tr><td>Integridad</td><td>SKU, NIT y documento únicos; precio mayor que costo; existencias no negativas; transiciones de estado controladas; transacciones atómicas.</td></tr>
+  <tr><td>Mantenibilidad</td><td>Capas y módulos separados, principios SOLID, inyección de dependencias, pruebas automatizadas.</td></tr>
+  <tr><td>Trazabilidad</td><td>Tablas <code>audit_logs</code> y <code>agent_runs</code> (incluye las funciones usadas por cada agente).</td></tr>
+  <tr><td>Confiabilidad</td><td>Manejo centralizado de errores (404, 409, 422, 500) y modo determinista si el LLM no está disponible.</td></tr>
+  <tr><td>Privacidad</td><td>Datos ficticios; <code>.env</code> excluido del repositorio.</td></tr>
+  <tr><td>Transparencia de IA</td><td>Toda respuesta de IA se identifica como tal y las recomendaciones llevan "requiere validación humana".</td></tr>
+</table>
+
+<h1>6. Tecnologías utilizadas y justificación</h1>
+<table>
+  <tr><th>Capa</th><th>Tecnología</th><th>Justificación</th></tr>
+  <tr><td>Backend</td><td>Python 3.12 + FastAPI</td><td>Validación automática con Pydantic, documentación OpenAPI en <code>/docs</code>, inyección de dependencias nativa.</td></tr>
+  <tr><td>Persistencia</td><td>SQLite + SQLAlchemy 2.0</td><td>Base relacional sin instalación; el ORM permite migrar a PostgreSQL cambiando la URL de conexión.</td></tr>
+  <tr><td>Frontend</td><td>HTML, CSS y JavaScript modular</td><td>Sin paso de compilación: lo sirve el mismo backend, se ejecuta con un solo comando.</td></tr>
+  <tr><td>Visualización</td><td>Chart.js 4</td><td>Gráficos interactivos con información emergente.</td></tr>
+  <tr><td>IA</td><td>API de Claude (SDK <code>anthropic</code>) con llamadas a funciones</td><td>El modelo decide qué funciones de negocio consultar; nunca accede directamente a la base de datos.</td></tr>
+  <tr><td>Pruebas</td><td>pytest y Playwright</td><td>Pruebas unitarias y de API; recorrido automatizado en navegador para generar las evidencias.</td></tr>
+</table>
+
+<h1>7. Modelo de datos</h1>
+<p>Doce tablas: catálogo (sucursales, categorías, proveedores, productos), inventario por sucursal, clientes, ventas y sus
+líneas, órdenes de compra y sus líneas, bitácora y ejecuciones de agentes. Cada línea de venta guarda el precio y el costo del
+momento, lo que permite calcular el margen histórico aunque cambien los precios.</p>
+<div class="mermaid">
+erDiagram
+  BRANCHES ||--o{ INVENTORY : tiene
+  PRODUCTS ||--o{ INVENTORY : "se almacena"
+  CATEGORIES ||--o{ PRODUCTS : agrupa
+  SUPPLIERS ||--o{ PRODUCTS : suministra
+  BRANCHES ||--o{ SALES : registra
+  CUSTOMERS |o--o{ SALES : realiza
+  SALES ||--|{ SALE_ITEMS : contiene
+  PRODUCTS ||--o{ SALE_ITEMS : "se vende"
+  SUPPLIERS ||--o{ PURCHASE_ORDERS : recibe
+  BRANCHES ||--o{ PURCHASE_ORDERS : destino
+  PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_ITEMS : contiene
+  PRODUCTS ||--o{ PURCHASE_ORDER_ITEMS : "se pide"
+</div>
+<p>Tablas de trazabilidad: <code>audit_logs</code> (actor, acción, entidad, detalle) y <code>agent_runs</code> (agente, modo,
+solicitud, resumen, funciones usadas, hallazgos). El diagrama con todos los atributos está en <code>docs/arquitectura.md</code>.</p>
+
+<h1>8. Módulos implementados</h1>
+<div class="mermaid">
+flowchart LR
+  UI[Frontend SPA] --> API[API REST FastAPI]
+  API --> S[Servicios de negocio]
+  API --> AN[Analítica y KPI]
+  API --> IA[Chatbot y agentes]
+  IA --> T[Registro de herramientas]
+  T --> AN
+  T --> S
+  S --> R[Repositorios]
+  R --> DB[(SQLite)]
+  AN --> DB
+</div>
+<p>Principios aplicados: responsabilidad única por servicio; patrón Repository; inyección de dependencias (servicios, reloj y
+motor de lenguaje se inyectan y se sustituyen en las pruebas); los agentes dependen de una interfaz de LLM y no del proveedor;
+cada agente recibe solo las herramientas que necesita; y <code>AnalyticsService</code> es la fuente única de las cifras.</p>
+<table>
+  <tr><th>Módulo</th><th>Descripción</th></tr>
+  <tr><td>Dashboard</td><td>KPI con ficha técnica desplegable y variación frente al periodo anterior; gráficos de ventas diarias, por sucursal, por categoría y top de productos; filtros; exportación CSV.</td></tr>
+  <tr><td>Ventas</td><td>Registro tipo punto de venta: sucursal, cliente opcional y varias líneas. Valida existencias de todas las líneas; si una falla, no se aplica ninguna.</td></tr>
+  <tr><td>Inventario</td><td>Existencias por sucursal con estado (agotado, bajo mínimo, OK), búsqueda, filtro de alertas y ajuste por conteo físico.</td></tr>
+  <tr><td>Compras</td><td>Órdenes por proveedor (solo sus productos), aprobación humana, recepción que incrementa existencias y registra si fue a tiempo, cancelación.</td></tr>
+  <tr><td>Productos, Proveedores, Clientes</td><td>CRUD con validaciones. Un producto con ventas no se elimina (se desactiva); un cliente con compras no se elimina.</td></tr>
+  <tr><td>Agentes IA</td><td>Ejecución individual o coordinada, con filtros e instrucción adicional; historial de ejecuciones.</td></tr>
+  <tr><td>Chatbot</td><td>Conversación con preguntas sugeridas; muestra las funciones consultadas y el modo (LLM o determinista).</td></tr>
+  <tr><td>Bitácora</td><td>Operaciones de escritura con actor, acción, entidad y detalle.</td></tr>
+</table>
+
+<h1>9. Diseño y funcionamiento del chatbot</h1>
+<p>El chatbot no envía preguntas genéricas a un modelo: dispone de trece <strong>herramientas de solo lectura</strong> que ejecutan
+las mismas consultas del dashboard (<code>get_kpis</code>, <code>get_stock_risks</code>, <code>get_sales_by_branch</code>,
+<code>get_top_products</code>, <code>get_pending_purchase_orders</code>, <code>compare_periods</code>, <code>search_products</code>,
+<code>get_latest_agent_reports</code>, entre otras).</p>
+<ul>
+  <li><strong>Modo LLM</strong> (con credencial de la API de Claude): el modelo recibe la pregunta, el historial y los esquemas de las
+  herramientas; decide cuáles invocar; el backend las ejecuta sobre la base de datos y devuelve los resultados; el modelo redacta la
+  respuesta. El prompt del sistema le prohíbe inventar cifras y le exige responder "No tengo información suficiente…" cuando las
+  herramientas no permiten contestar.</li>
+  <li><strong>Modo determinista</strong> (sin credencial o si la API falla): un enrutador de intenciones por palabras clave, normalizadas
+  sin tildes, elige la herramienta, detecta sucursal y periodo ("Bello", "esta semana") y redacta con plantillas.</li>
+  <li>Ante preguntas fuera del dominio responde explícitamente que no tiene información suficiente (Figura 10).</li>
+  <li>Cada respuesta lleva el aviso "Respuesta generada por IA…" y la lista de funciones consultadas, para contrastarla con el dashboard.</li>
+</ul>
+
+<h1>10. Agentes inteligentes</h1>
+<table>
+  <tr><th></th><th>Analista de inventario</th><th>Analista comercial</th></tr>
+  <tr><td>Responsabilidad</td><td>Evitar agotamientos: detectar referencias agotadas, bajo el mínimo o con pocos días de cobertura y proponer reposición.</td><td>Analizar ventas por producto, categoría y sucursal, detectar tendencias y sugerir acciones comerciales.</td></tr>
+  <tr><td>Herramientas</td><td><code>get_stock_risks</code>, <code>get_pending_purchase_orders</code>, <code>search_products</code>, <code>get_low_rotation_products</code>; opcional <code>create_purchase_order_draft</code>.</td><td><code>compare_periods</code>, <code>get_sales_by_category</code>, <code>get_top_products</code>, <code>get_low_rotation_products</code>, <code>get_recurring_customers</code>, <code>get_kpis</code>.</td></tr>
+  <tr><td>Criterios</td><td>1) Severidad: AGOTADO &gt; BAJO_MINIMO &gt; RIESGO. 2) Dentro de cada nivel, impacto = demanda diaria × margen. 3) +20 % a productos en alza. 4) Cantidad = demanda × (tiempo de entrega + 7 días) + mínimo − existencias − unidades en camino.</td><td>Crecimiento significativo ≥ 10 % frente al periodo anterior; los productos de baja rotación no se reportan como "en alza".</td></tr>
+  <tr><td>Salida</td><td>Prioridades, propuestas por proveedor con costo estimado, órdenes vencidas y criterios.</td><td>Resumen, tendencias, productos en alza y en caída, acciones sugeridas y handoff.</td></tr>
+</table>
+<p><strong>Mecanismo de interacción.</strong> Un orquestador ejecuta primero al Analista comercial; su salida incluye un
+<em>handoff</em> estructurado (productos en alza y sucursales en caída) que se entrega como contexto al Analista de inventario, el
+cual aumenta la prioridad y la cantidad sugerida de esos productos (Figura 13). Cada ejecución queda registrada en
+<code>agent_runs</code> con las funciones que usó.</p>
+<p><strong>Supervisión humana.</strong> Los agentes solo leen datos. La única escritura posible es crear órdenes en <em>BORRADOR</em>,
+y solo si el usuario lo autoriza; aprobarlas siempre requiere a una persona en el módulo Compras.</p>
+<p><strong>Diseño.</strong> Patrón <em>Template Method</em>: <code>BaseAgent.run()</code> realiza un análisis determinista verificable,
+opcionalmente pide al LLM que redacte el informe con las mismas herramientas, y registra la ejecución. Agregar un tercer agente
+no requiere modificar el código existente.</p>
+
+<h1>11. Definición, fórmulas y análisis de los KPI</h1>
+<p>Periodo analizado: {{PERIOD_START}} a {{PERIOD_END}} (30 días), todas las sucursales. Fuente: base de datos del prototipo con los datos de demostración.</p>
+<table>
+  <tr><th>KPI</th><th>Definición</th><th>Fórmula</th><th>Fuente</th><th>Valor</th></tr>
+  {{KPI_ROWS}}
+</table>
+<h2>Análisis</h2>
+<ul>{{KPI_NOTES}}</ul>
+<table>
+  <tr><th>Sucursal</th><th>Ventas del periodo</th><th>Periodo anterior</th><th>Variación</th></tr>
+  {{BRANCH_ROWS}}
+</table>
+<p>{{KPI_ANALYSIS}}</p>
+<p><strong>Uso por la IA.</strong> El chatbot obtiene estos mismos valores con <code>get_kpis</code>; el Analista comercial parte de la
+comparación de periodos que alimenta la variación de las tarjetas; el Analista de inventario usa el cálculo de riesgo que alimenta
+el nivel de agotamiento. Por eso las cifras de las respuestas de IA coinciden con el dashboard.</p>
+
+<h1 class="page-break">12. Evidencias gráficas de la aplicación funcionando</h1>
+<p>Capturas generadas con <code>tools/capture_evidence.py</code>, que recorre la aplicación en un navegador real ejecutando las
+operaciones. Incluyen las ocho evidencias mínimas del enunciado y evidencias adicionales de validaciones, interacción entre agentes
+y trazabilidad.</p>
+{{EVIDENCE}}
+
+<h1>13. Pruebas realizadas y resultados</h1>
+<p>Resultado de la ejecución de <code>pytest</code>: <strong>{{TEST_SUMMARY}}</strong>.</p>
+<table>
+  <tr><th>Archivo</th><th>Pruebas superadas</th></tr>
+  {{TEST_ROWS}}
+</table>
+<table>
+  <tr><th>Grupo</th><th>Qué se verifica</th></tr>
+  <tr><td>KPI</td><td>Cada fórmula contra valores calculados a mano sobre un dataset pequeño; filtro por sucursal; ficha técnica completa.</td></tr>
+  <tr><td>Flujos de negocio</td><td>La venta descuenta inventario y registra totales; rechazo por existencias insuficientes; atomicidad; ciclo completo de una orden; transiciones inválidas; producto de otro proveedor; fecha pasada; SKU duplicado; precio menor que costo; eliminación protegida.</td></tr>
+  <tr><td>IA</td><td>Herramientas inexistentes o con argumentos inválidos; subconjunto de solo lectura; coincidencia con el dashboard; preguntas del enunciado; pregunta sin respuesta; uso y caída del LLM con un doble de prueba; priorización por severidad; handoff; borradores solo con autorización.</td></tr>
+  <tr><td>API</td><td>Dashboard completo; periodo invertido (422); mensajes de validación en español; 404; transición inválida (422); reportes CSV; chatbot y agentes por HTTP.</td></tr>
+</table>
+<p>Las pruebas detectaron errores reales del código generado (orden de prioridad que no respetaba la severidad y error 500 ante un
+periodo invertido), que se corrigieron antes de la entrega (sección 14).</p>
+
+<h1>14. Uso de herramientas de IA durante el desarrollo</h1>
+<p>Se utilizó <strong>Claude Code</strong> (asistente de programación por terminal) para generar el código del backend, el frontend, las
+pruebas, los datos de demostración y la documentación a partir de instrucciones en lenguaje natural. El historial de prompts y
+decisiones está en <code>docs/historial_prompts.md</code>. Todo el código se revisó, se ejecutó y se validó con pruebas y con
+recorridos en el navegador.</p>
+<h2>Evaluación crítica</h2>
+<table>
+  <tr><th>Problema en el código generado</th><th>Detección</th><th>Corrección</th></tr>
+  <tr><td>El ajuste por tendencia ponía productos BAJO_MINIMO por encima de AGOTADOS, y la fórmula de prioridad permitía que el impacto superara el peso de la severidad.</td><td>Prueba automatizada y revisión de capturas</td><td>Orden por (severidad, impacto) en la fuente y prueba de regresión.</td></tr>
+  <tr><td>Un periodo con fecha inicial posterior a la final devolvía error 500.</td><td>Prueba automatizada</td><td>Error 422 con mensaje en español.</td></tr>
+  <tr><td>Recomendación contradictoria: liquidar y reabastecer el mismo producto.</td><td>Revisión de coherencia</td><td>Los productos de baja rotación se excluyen del handoff.</td></tr>
+  <tr><td>Costo estimado de reposición siempre en 0.</td><td>Revisión de la salida</td><td>Se incluyó el costo unitario en el cálculo.</td></tr>
+  <tr><td>Búsqueda sensible a tildes y expresión regular defectuosa en el chatbot.</td><td>Prueba manual</td><td>Normalización de texto y corrección de la expresión.</td></tr>
+  <tr><td>Datos de demostración con ventas en horas futuras.</td><td>Revisión de capturas</td><td>El generador descarta momentos futuros.</td></tr>
+  <tr><td>Formulario modal abierto al cambiar de vista.</td><td>Recorrido automatizado</td><td>El enrutador cierra el modal al navegar.</td></tr>
+</table>
+<p>Conclusión: la IA aceleró la escritura del código, pero varios errores solo aparecieron al ejecutar, probar y revisar los
+resultados; la comprensión del código y las pruebas fueron indispensables.</p>
+
+<h1>15. Limitaciones, riesgos y aspectos de seguridad</h1>
+<ul>
+  <li><strong>Sin autenticación ni roles</strong>: prototipo de uso local; en producción se requiere control de acceso (por ejemplo, que solo el rol de compras apruebe órdenes).</li>
+  <li><strong>SQLite</strong>: adecuada para el prototipo, no para alta concurrencia; se recomienda PostgreSQL.</li>
+  <li><strong>Rotación de inventario</strong>: reconstruye el inventario inicial y final desde ventas y recepciones, sin considerar ajustes manuales.</li>
+  <li><strong>Modelo de lenguaje</strong>: puede interpretar mal una pregunta. Mitigación: herramientas acotadas, prompt que prohíbe inventar cifras, funciones consultadas visibles y avisos de validación humana. Sin credencial, el modo determinista solo entiende las intenciones programadas.</li>
+  <li><strong>Costo y disponibilidad de la API</strong>: si falla, el sistema vuelve al modo determinista y lo informa.</li>
+  <li><strong>Seguridad aplicada</strong>: validación en servidor de todas las entradas; escape de HTML en el cliente; consultas parametrizadas del ORM (previene inyección SQL); claves solo en <code>.env</code>; datos ficticios; mínimo privilegio para los agentes.</li>
+</ul>
+
+<h1>16. Conclusiones y posibles mejoras</h1>
+<p>El prototipo integra de extremo a extremo los procesos de venta, inventario y abastecimiento sobre una base de datos única, y
+demuestra que la IA aporta valor cuando se conecta a funciones de negocio verificables: el chatbot y los agentes responden con las
+mismas cifras del dashboard, explican sus criterios y dejan las decisiones finales a una persona. Usar un análisis determinista
+como base de los agentes hizo que sus resultados fueran comprobables y que el sistema funcionara incluso sin el modelo de lenguaje.</p>
+<p>Mejoras propuestas: autenticación y roles; pronóstico de demanda con estacionalidad; transferencias de inventario entre
+sucursales; programa de fidelización (extensión CRM); notificaciones automáticas a proveedores con órdenes vencidas; despliegue en
+la nube con PostgreSQL.</p>
+
+<h1>17. Repositorio GitHub</h1>
+<p><strong>{{REPO_URL}}</strong></p>
+<p>Contiene el código fuente, <code>README.md</code>, <code>requirements.txt</code>, <code>.env.example</code> sin credenciales, el script
+de inicialización con datos de demostración (<code>backend/seed.py</code>), las pruebas, el historial de prompts y las capturas.</p>
+
+<h1>18. Instrucciones para ejecutar y probar la solución</h1>
+<ol>
+  <li>Clonar el repositorio: <code>git clone {{REPO_URL}}</code> y entrar a la carpeta.</li>
+  <li>Crear y activar el entorno virtual: <code>python -m venv .venv</code> y <code>.venv\Scripts\activate</code> (Windows).</li>
+  <li>Instalar dependencias: <code>pip install -r requirements.txt</code></li>
+  <li>Copiar la configuración: <code>copy .env.example .env</code> (opcional: agregar <code>ANTHROPIC_API_KEY</code> para el modo LLM).</li>
+  <li>Crear la base y cargar los datos: <code>python -m backend.seed --reset</code></li>
+  <li>Ejecutar: <code>uvicorn backend.app.main:app --reload</code> y abrir <code>http://127.0.0.1:8000</code> (API en <code>/docs</code>).</li>
+  <li>Ejecutar las pruebas: <code>pytest</code></li>
+  <li>Recorrido sugerido: Dashboard → Ventas (registrar una venta) → Compras (aprobar y recibir una orden) → Dashboard (KPI actualizados) → Chatbot → Agentes IA (análisis coordinado) → Bitácora.</li>
+</ol>
+
+<script>mermaid.initialize({ startOnLoad: true, theme: "neutral" });</script>
+</body>
+</html>
