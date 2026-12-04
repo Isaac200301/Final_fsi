@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.clock import Clock, SystemClock
 from backend.app.core.config import Settings, get_settings
+from backend.app.core.text import normalize
 from backend.app.models import (
     Branch, Category, Customer, Inventory, Product, PurchaseOrder, PurchaseOrderItem,
     PurchaseOrderStatus as Status, Sale, SaleItem, Supplier,
@@ -350,8 +351,10 @@ class AnalyticsService:
         return [{"id": b.id, "name": b.name, "city": b.city} for b in self._db.scalars(select(Branch).order_by(Branch.id))]
 
     def find_products(self, text: str, limit: int = 10) -> list[dict]:
-        pattern = f"%{text.strip()}%"
-        stmt = select(Product).where((Product.name.ilike(pattern)) | (Product.sku.ilike(pattern))).limit(limit)
+        """Búsqueda por nombre o SKU que ignora mayúsculas y tildes ("cafe" encuentra "Café")."""
+        words = normalize(text).split()
+        matches = [p for p in self._db.scalars(select(Product).order_by(Product.name)).unique()
+                   if all(w in normalize(f"{p.name} {p.sku}") for w in words)][:limit]
         stock_all = self._stock_by_product(None)
         stock_branch: dict[int, dict[str, int]] = defaultdict(dict)
         for inv in self._db.scalars(select(Inventory)).unique():
@@ -361,7 +364,7 @@ class AnalyticsService:
             "supplier": p.supplier.name, "unit_price": _money(p.unit_price), "unit_cost": _money(p.unit_cost),
             "min_stock": p.min_stock, "active": p.active, "total_stock": stock_all.get(p.id, 0),
             "stock_by_branch": stock_branch.get(p.id, {}),
-        } for p in self._db.scalars(stmt).unique()]
+        } for p in matches]
 
     def active_products_count(self) -> int:
         return int(self._db.scalar(select(func.count(Product.id)).where(Product.active.is_(True))) or 0)

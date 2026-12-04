@@ -112,7 +112,7 @@ def seed(session: Session, clock: Clock | None = None, rng_seed: int = 42) -> No
     session.add_all(products)
 
     customers = []
-    for i in range(90):
+    for i in range(600):
         first, last1, last2 = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES), rng.choice(LAST_NAMES)
         customers.append(Customer(document=str(1_000_000_000 + i * 7919), full_name=f"{first} {last1} {last2}",
                                   email=f"cliente{i + 1:03d}@correo.example", phone=f"300{rng.randint(1000000, 9999999)}"))
@@ -120,7 +120,7 @@ def seed(session: Session, clock: Clock | None = None, rng_seed: int = 42) -> No
     session.flush()
 
     # Clientes con frecuencia de compra muy desigual (pocos muy frecuentes, muchos ocasionales).
-    customer_weights = [1 / (i + 1) ** 0.8 for i in range(len(customers))]
+    customer_weights = [1 / (i + 1) ** 0.3 for i in range(len(customers))]
     popularity = [p[7] for p in PRODUCTS]
     sold_units = {(b.id, p.id): 0 for b in branches for p in products}
     recent_units = dict(sold_units)
