@@ -136,6 +136,8 @@ def seed(session: Session, clock: Clock | None = None, rng_seed: int = 42) -> No
             weights = [w * (1 + PRODUCTS[i][8] * progress) for i, w in enumerate(popularity)]
             for _ in range(n_sales):
                 moment = datetime.combine(day, datetime.min.time()) + timedelta(minutes=rng.randint(7 * 60, 21 * 60))
+                if moment > clock.now():  # nunca se generan ventas posteriores al momento actual
+                    continue
                 customer = rng.choices(customers, weights=customer_weights)[0] if rng.random() < 0.55 else None
                 lines = sorted(set(rng.choices(range(len(products)), weights=weights, k=rng.randint(1, 5))))
                 sale = Sale(branch_id=branch.id, customer_id=customer.id if customer else None, created_at=moment,

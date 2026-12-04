@@ -25,6 +25,8 @@ const ROUTES = {
 };
 
 async function route() {
+  const modal = document.getElementById("modal");
+  if (modal.open) modal.close();
   const key = location.hash.replace("#/", "") || "dashboard";
   const [title, render] = ROUTES[key] || ROUTES.dashboard;
   document.getElementById("view-title").textContent = title;
