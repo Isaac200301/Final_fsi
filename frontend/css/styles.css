@@ -78,6 +78,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; }
 .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
 .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
+.msg.md { white-space: normal; }
+.ai-box hr, .msg.md hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
+.msg.md p, .msg.md ul { margin: 0 0 6px; }
+.msg.md ul { padding-left: 20px; }
+.msg.md h3 { margin: 4px 0 6px; font-size: 14px; }
 .msg .meta { display: block; margin-top: 6px; font-size: 11px; color: var(--text-2); white-space: normal; }
 .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
 .chat-form input { flex: 1; }

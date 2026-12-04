@@ -1,6 +1,6 @@
 // Chatbot empresarial: preguntas en lenguaje natural respondidas con datos del sistema.
 import { api } from "../api.js";
-import { esc, toolsUsed } from "../ui.js";
+import { esc, markdown, toolsUsed } from "../ui.js";
 
 const SUGGESTIONS = [
   "¿Cuáles son los productos con mayor volumen de ventas?",
@@ -21,7 +21,7 @@ function bubble(role, html) {
 export async function renderChat(view) {
   view.innerHTML = `<div class="card chat">
     <div class="chat-log" id="chat-log">${bubble("bot", "Hola, soy el asistente del ERP de MercaRío. Pregúntame sobre ventas, inventario, proveedores, clientes o KPI.")}
-      ${history.map((t) => bubble(t.role === "user" ? "user" : "bot", esc(t.content))).join("")}</div>
+      ${history.map((t) => (t.role === "user" ? bubble("user", esc(t.content)) : bubble("bot md", markdown(t.content)))).join("")}</div>
     <div class="suggestions">${SUGGESTIONS.map((s) => `<button type="button">${esc(s)}</button>`).join("")}</div>
     <form class="chat-form" id="chat-form"><input id="chat-input" maxlength="500" placeholder="Escriba su pregunta…" autocomplete="off" required>
       <button class="primary" type="submit">Enviar</button></form></div>`;
@@ -39,7 +39,8 @@ export async function renderChat(view) {
     try {
       const data = await api.post("/ai/chat", { question, history: history.slice(-10) });
       const mode = data.mode === "llm" ? "IA generativa (LLM)" : "modo determinista";
-      pending.innerHTML = `${esc(data.answer)}<span class="meta">✦ ${esc(data.notice)} · ${mode}</span>${toolsUsed(data.tool_calls)}`
+      pending.classList.add("md");
+      pending.innerHTML = `${markdown(data.answer)}<span class="meta">✦ ${esc(data.notice)} · ${mode}</span>${toolsUsed(data.tool_calls)}`
         + data.warnings.map((w) => `<span class="meta">⚠ ${esc(w)}</span>`).join("");
       history.push({ role: "user", content: question }, { role: "assistant", content: data.answer });
     } catch (error) {

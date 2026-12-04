@@ -46,8 +46,8 @@ async function showAiStatus() {
   try {
     const status = await api.get("/ai/status");
     el.innerHTML = status.llm_enabled
-      ? `IA: <strong>${esc(status.model)}</strong><br>Modo LLM con llamadas a funciones`
-      : "IA: <strong>modo determinista</strong><br>Configure ANTHROPIC_API_KEY para usar el LLM";
+      ? `IA: <strong>${esc(status.model)}</strong><br>Modo LLM (${esc(status.provider)}) con llamadas a funciones`
+      : "IA: <strong>modo determinista</strong><br>Configure GOOGLE_API_KEY en .env para usar el LLM";
   } catch {
     el.textContent = "IA: estado desconocido";
   }

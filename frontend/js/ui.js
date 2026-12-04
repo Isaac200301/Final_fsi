@@ -85,7 +85,9 @@ export function markdown(text) {
   let html = "";
   let inList = false;
   for (const raw of lines) {
-    const line = raw.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
+    const line = raw.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>")
+      .replace(/`(.+?)`/g, "<code>$1</code>");
     const bullet = line.match(/^\s*[-*]\s+(.*)$/) || line.match(/^\s*\d+\.\s+(.*)$/);
     if (bullet) {
       if (!inList) { html += "<ul>"; inList = true; }
@@ -94,7 +96,8 @@ export function markdown(text) {
     }
     if (inList) { html += "</ul>"; inList = false; }
     const heading = line.match(/^(#{1,4})\s+(.*)$/);
-    if (heading) html += `<h3>${heading[2]}</h3>`;
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(raw)) html += "<hr>";
+    else if (heading) html += `<h3>${heading[2]}</h3>`;
     else if (line.trim()) html += `<p>${line}</p>`;
   }
   return html + (inList ? "</ul>" : "");

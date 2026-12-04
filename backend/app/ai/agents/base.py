@@ -28,7 +28,7 @@ HUMAN_VALIDATION_NOTICE = (
 )
 
 COMMON_RULES = """Reglas obligatorias:
-- Responde en español, en formato Markdown breve (títulos cortos y viñetas).
+- Responde en español, en formato Markdown breve (títulos cortos y viñetas). No uses LaTeX, tablas ni símbolos $; escribe las fórmulas en texto plano.
 - Usa ÚNICAMENTE datos obtenidos con las herramientas. No inventes cifras, productos ni sucursales.
 - Si un dato no está disponible, dilo explícitamente.
 - Cita las cifras clave (valores, porcentajes, fechas) para que puedan contrastarse con el dashboard.
