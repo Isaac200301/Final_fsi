@@ -21,6 +21,9 @@ from backend.app.models import (
 from backend.app.schemas.common import PeriodFilter
 
 
+SEVERITY = {"AGOTADO": 3, "BAJO_MINIMO": 2, "RIESGO": 1, "OK": 0}
+
+
 def _money(value) -> float:
     return round(float(value or 0), 2)
 
@@ -47,7 +50,7 @@ class StockRisk:
     incoming_units: int
     status: str  # AGOTADO | BAJO_MINIMO | RIESGO | OK
     recommended_qty: int
-    priority_score: float
+    priority_score: float  # impacto: utilidad bruta diaria en riesgo (COP); ordena dentro de cada nivel
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -222,8 +225,8 @@ class AnalyticsService:
             pending = incoming.get((inv.branch_id, product.id), 0)
             needed = daily * (product.supplier.lead_time_days + target_days) + product.min_stock
             recommended = max(0, round(needed - inv.quantity - pending))
-            severity = {"AGOTADO": 3, "BAJO_MINIMO": 2, "RIESGO": 1, "OK": 0}[status]
-            priority = round(severity * 100 + daily * float(product.unit_price - product.unit_cost) / 100, 2)
+            # Impacto = utilidad bruta diaria en riesgo (demanda diaria × margen unitario).
+            priority = round(daily * float(product.unit_price - product.unit_cost), 2)
             if only_at_risk and status == "OK":
                 continue
             risks.append(StockRisk(
@@ -233,7 +236,8 @@ class AnalyticsService:
                 avg_daily_demand=round(daily, 2), coverage_days=coverage, incoming_units=pending,
                 status=status, recommended_qty=recommended, priority_score=priority,
             ))
-        risks.sort(key=lambda r: r.priority_score, reverse=True)
+        # Primero la severidad; dentro de cada nivel, el mayor impacto.
+        risks.sort(key=lambda r: (SEVERITY[r.status], r.priority_score), reverse=True)
         return risks
 
     def low_rotation_products(self, f: PeriodFilter) -> list[dict]:

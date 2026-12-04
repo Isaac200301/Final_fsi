@@ -7,16 +7,20 @@ Puede (solo si el usuario lo autoriza) crear órdenes de compra en BORRADOR, nun
 from collections import defaultdict
 
 from backend.app.ai.agents.base import AgentContext, Analysis, BaseAgent
+from backend.app.services.analytics import SEVERITY
 
 CRITERIA = [
     "1. Severidad: AGOTADO (sin existencias) > BAJO_MINIMO (existencias < mínimo) > RIESGO (cobertura < días objetivo).",
-    "2. Dentro de cada nivel, mayor prioridad a mayor demanda diaria × margen unitario (impacto en ventas perdidas).",
+    "2. Dentro de cada nivel, mayor prioridad a mayor impacto = demanda diaria × margen unitario (utilidad que se deja de ganar).",
     "3. Productos con demanda en alza reportados por el Analista comercial reciben un aumento de prioridad y de cantidad.",
     "4. Cantidad sugerida = demanda diaria × (tiempo de entrega del proveedor + días de cobertura objetivo) + mínimo "
     "− existencias − unidades ya pedidas (órdenes en BORRADOR o PENDIENTE).",
 ]
 RISING_DEMAND_BOOST = 0.2  # +20 % de cantidad para productos en tendencia creciente
-SEVERITY = {"AGOTADO": 3, "BAJO_MINIMO": 2, "RIESGO": 1}
+
+
+def _products(count: int) -> str:
+    return f"{count} producto" if count == 1 else f"{count} productos"
 
 
 class InventoryAnalystAgent(BaseAgent):
@@ -55,7 +59,7 @@ class InventoryAnalystAgent(BaseAgent):
 
         recommendations = [
             f"Reponer {p['total_units']} unidades con {p['supplier']} para {p['branch']} "
-            f"({len(p['items'])} productos, ≈ {p['estimated_cost']:,.0f} COP) (requiere validación humana)"
+            f"({_products(len(p['items']))}, ≈ {p['estimated_cost']:,.0f} COP) (requiere validación humana)"
             for p in proposals[:8]
         ]
         if overdue:
@@ -87,14 +91,17 @@ class InventoryAnalystAgent(BaseAgent):
                 continue
             g = groups.setdefault((r["supplier_id"], r["branch_id"]), {
                 "supplier_id": r["supplier_id"], "supplier": r["supplier"], "branch_id": r["branch_id"],
-                "branch": r["branch"], "items": [], "total_units": 0, "estimated_cost": 0.0, "priority": 0.0,
+                "branch": r["branch"], "items": [], "total_units": 0, "estimated_cost": 0.0, "priority": (0, 0.0),
             })
             g["items"].append({"product_id": r["product_id"], "product": r["product"], "quantity": r["recommended_qty"],
                                "status": r["status"]})
             g["total_units"] += r["recommended_qty"]
             g["estimated_cost"] += r["recommended_qty"] * r["unit_cost"]
-            g["priority"] = max(g["priority"], r["priority_score"])
-        return sorted(groups.values(), key=lambda g: g["priority"], reverse=True)
+            g["priority"] = max(g["priority"], (SEVERITY[r["status"]], r["priority_score"]))
+        proposals = sorted(groups.values(), key=lambda g: g["priority"], reverse=True)
+        for proposal in proposals:
+            del proposal["priority"]
+        return proposals
 
     @staticmethod
     def _summary(context, risks, counts, proposals, overdue, created, rising) -> str:
@@ -114,7 +121,7 @@ class InventoryAnalystAgent(BaseAgent):
         if proposals:
             lines += ["", "### Reposición sugerida por proveedor"]
             for p in proposals[:5]:
-                lines.append(f"- {p['supplier']} → {p['branch']}: {p['total_units']} unidades en {len(p['items'])} productos "
+                lines.append(f"- {p['supplier']} → {p['branch']}: {p['total_units']} unidades en {_products(len(p['items']))} "
                              "(requiere validación humana).")
         if rising:
             lines.append(f"\nSe aplicó un ajuste de +{int(RISING_DEMAND_BOOST * 100)}% a {len(rising)} productos con demanda "

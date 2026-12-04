@@ -83,6 +83,7 @@ Con la aplicación en ejecución:
 
 ```bash
 pip install playwright && playwright install chromium
+python -m backend.seed --reset   # el recorrido crea registros de prueba
 python tools/capture_evidence.py
 ```
 

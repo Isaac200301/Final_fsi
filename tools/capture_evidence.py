@@ -1,7 +1,8 @@
 """Genera las capturas de evidencia recorriendo la aplicación en un navegador real (Playwright).
 
 Requisitos: la aplicación en ejecución (uvicorn) y `pip install playwright && playwright install chromium`.
-Uso:  python tools/capture_evidence.py [--url http://127.0.0.1:8000]
+Uso:  python -m backend.seed --reset   (el recorrido crea el producto LAC-010, así que parte de datos limpios)
+      python tools/capture_evidence.py [--url http://127.0.0.1:8000]
 Las imágenes se guardan en docs/capturas/.
 """
 import argparse
@@ -104,7 +105,8 @@ def run(base: str) -> None:
             go(page, base, "agentes")
             page.click(f"[data-run={agent}]")
             page.wait_for_selector("#a-result .ai-box", timeout=300000)
-            shot(page, name, full=True)
+            page.evaluate("document.querySelector('#a-result').scrollIntoView()")
+            shot(page, name)
 
         go(page, base, "inventario")
         page.check("#inv-alerts")

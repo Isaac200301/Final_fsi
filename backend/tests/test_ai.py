@@ -148,3 +148,11 @@ def test_agent_uses_llm_summary_and_falls_back_on_failure(tools, seeded_session)
     assert ok.mode == "llm" and ok.summary == "Informe LLM"
     failed = InventoryAnalystAgent(tools, seeded_session, FakeLLM(fail=True), FixedClock(NOW)).run(AgentContext(period=period()))
     assert failed.mode == "determinista" and failed.warnings and "Analista de inventario" in failed.summary
+
+
+def test_stock_risks_are_ordered_by_severity_in_every_consumer(tools):
+    """El chatbot, los reportes y el agente reciben siempre AGOTADO antes que BAJO_MINIMO y que RIESGO."""
+    severity = {"AGOTADO": 3, "BAJO_MINIMO": 2, "RIESGO": 1}
+    rows = tools.execute("get_stock_risks", {"limit": 100}).result["referencias"]
+    levels = [severity[r["status"]] for r in rows]
+    assert levels == sorted(levels, reverse=True)
