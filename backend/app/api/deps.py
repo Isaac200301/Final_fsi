@@ -9,7 +9,7 @@ from backend.app.ai.agents.commercial_agent import CommercialAnalystAgent
 from backend.app.ai.agents.inventory_agent import InventoryAnalystAgent
 from backend.app.ai.agents.orchestrator import AgentOrchestrator
 from backend.app.ai.chatbot.service import ChatbotService
-from backend.app.ai.llm.anthropic_client import build_llm
+from backend.app.ai.llm.factory import build_llm
 from backend.app.ai.llm.base import ToolCallingLLM
 from backend.app.ai.tools.business_tools import READ_ONLY_TOOLS, BusinessToolFactory
 from backend.app.ai.tools.registry import ToolRegistry

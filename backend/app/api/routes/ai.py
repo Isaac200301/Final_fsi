@@ -38,7 +38,8 @@ class AgentRequest(BaseModel):
 
 @router.get("/status")
 def ai_status(settings: Settings = Depends(get_settings)):
-    return {"llm_enabled": settings.llm_enabled, "model": settings.llm_model if settings.llm_enabled else None,
+    return {"llm_enabled": settings.llm_enabled, "provider": settings.llm_provider if settings.llm_enabled else None,
+            "model": settings.model_name if settings.llm_enabled else None,
             "mode": "llm" if settings.llm_enabled else "determinista"}
 
 

@@ -17,7 +17,7 @@ class AnthropicToolLoop:
         if not settings.llm_enabled and client is None:
             raise LLMUnavailableError("ANTHROPIC_API_KEY no está configurada")
         self._settings = settings
-        self._client = client or anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=120.0)
+        self._client = client or anthropic.Anthropic(api_key=settings.llm_api_key, timeout=120.0)
 
     def run(self, system: str, messages: list[dict], tools: ToolRegistry, effort: str = "medium") -> LLMResult:
         conversation = list(messages)
@@ -45,7 +45,7 @@ class AnthropicToolLoop:
     def _create(self, system: str, conversation: list[dict], tools: ToolRegistry, effort: str):
         try:
             return self._client.beta.messages.create(
-                model=self._settings.llm_model,
+                model=self._settings.model_name,
                 max_tokens=self._settings.llm_max_tokens,
                 system=system,
                 messages=conversation,
@@ -63,8 +63,3 @@ class AnthropicToolLoop:
             raise LLMUnavailableError(f"Error de la API ({exc.status_code})") from exc
         except anthropic.APIConnectionError as exc:
             raise LLMUnavailableError("Sin conexión con la API de Claude") from exc
-
-
-def build_llm(settings: Settings) -> AnthropicToolLoop | None:
-    """Devuelve el motor si hay credencial; None activa el modo determinista."""
-    return AnthropicToolLoop(settings) if settings.llm_enabled else None

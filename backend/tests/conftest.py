@@ -34,7 +34,7 @@ def clock() -> FixedClock:
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(_env_file=None, anthropic_api_key="", low_rotation_threshold=0.2, stockout_coverage_days=7)
+    return Settings(_env_file=None, anthropic_api_key="", google_api_key="", low_rotation_threshold=0.2, stockout_coverage_days=7)
 
 
 @pytest.fixture
