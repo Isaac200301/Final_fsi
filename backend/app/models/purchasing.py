@@ -69,3 +69,7 @@ class PurchaseOrderItem(Base):
 
     order: Mapped[PurchaseOrder] = relationship(back_populates="items")
     product: Mapped[Product] = relationship(lazy="joined")
+
+    @property
+    def product_name(self) -> str:
+        return self.product.name

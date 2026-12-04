@@ -31,7 +31,9 @@ class Sale(Base):
 
     branch: Mapped[Branch] = relationship(lazy="joined")
     customer: Mapped[Customer | None] = relationship(lazy="joined")
-    items: Mapped[list["SaleItem"]] = relationship(back_populates="sale", cascade="all, delete-orphan")
+    items: Mapped[list["SaleItem"]] = relationship(
+        back_populates="sale", cascade="all, delete-orphan", lazy="selectin"
+    )
 
 
 class SaleItem(Base):
@@ -46,3 +48,11 @@ class SaleItem(Base):
 
     sale: Mapped[Sale] = relationship(back_populates="items")
     product: Mapped[Product] = relationship(lazy="joined")
+
+    @property
+    def product_name(self) -> str:
+        return self.product.name
+
+    @property
+    def subtotal(self) -> Decimal:
+        return self.unit_price * self.quantity
