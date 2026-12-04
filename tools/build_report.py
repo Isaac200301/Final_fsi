@@ -21,7 +21,7 @@ from backend.app.services.kpis import KpiService  # noqa: E402
 OUT_DIR = ROOT / "informe"
 TEMPLATE = Path(__file__).with_name("report_template.html")
 SHOTS = "../docs/capturas"
-TALL = {"08_dashboard_filtrado_sucursal"}  # capturas de página completa
+TALL: set[str] = set()  # capturas de página completa (ocupan una hoja)
 
 EVIDENCE = [
     ("01_dashboard_general", "Pantalla principal: dashboard general",
@@ -29,8 +29,6 @@ EVIDENCE = [
      "interpretación automática y explicación de cómo la IA usa estos datos."),
     ("02_gestion_productos", "Módulo de gestión de información (productos)",
      "Listado con búsqueda y filtro por categoría, margen calculado y acciones de edición y eliminación (CRUD)."),
-    ("03a_validacion_precio_menor_costo", "Validación al crear un registro",
-     "Al intentar crear un producto con precio menor que el costo, el servidor rechaza la operación y el formulario muestra el mensaje."),
     ("03b_formulario_actualizacion", "Formulario de actualización de registros",
      "Edición de un producto existente (inventario mínimo, precio, proveedor, estado)."),
     ("04a_flujo_venta_registrada", "Proceso de negocio completo: registro de venta",
@@ -38,10 +36,6 @@ EVIDENCE = [
      "La venta nueva aparece primera en el historial."),
     ("04b_validacion_existencias_insuficientes", "Manejo de errores en el flujo de venta",
      "Al solicitar 999 unidades la venta se rechaza indicando las existencias disponibles; el inventario no cambia (transacción atómica)."),
-    ("04c_ordenes_compra_borrador", "Flujo de abastecimiento: orden en borrador",
-     "Orden de compra pendiente de aprobación humana."),
-    ("04d_orden_recibida_actualiza_inventario", "Flujo de abastecimiento: orden aprobada y recibida",
-     "Tras aprobar y recibir la orden, el estado pasa a RECIBIDA, las existencias aumentan y se mide si la entrega fue a tiempo."),
     ("05a_chatbot_consultas", "Chatbot respondiendo consultas pertinentes",
      "Preguntas sobre riesgo de agotamiento y sucursal con menor venta. Cada respuesta indica que es generada por IA y qué funciones consultó."),
     ("05b_chatbot_sin_informacion", "Chatbot ante una pregunta sin respuesta disponible",
@@ -54,10 +48,6 @@ EVIDENCE = [
      "Ejecución coordinada: el Analista comercial entrega los productos en alza al Analista de inventario, que ajusta prioridad y cantidades."),
     ("08_dashboard_filtrado_sucursal", "Dashboard con KPI y gráficos filtrados por sucursal",
      "Los mismos indicadores recalculados para una sola sucursal: se obtienen de consultas, no de valores fijos."),
-    ("08b_inventario_alertas", "Inventario con alertas",
-     "Existencias por sucursal filtradas a referencias agotadas o bajo el mínimo, con opción de ajuste por conteo físico."),
-    ("09_bitacora_trazabilidad", "Bitácora de operaciones (trazabilidad)",
-     "Operaciones realizadas durante la demostración: productos, ventas y cambios de estado de órdenes."),
 ]
 
 
@@ -166,7 +156,7 @@ def export_pdf(html_path: Path) -> Path:
                  header_template="<span></span>",
                  footer_template="<div style='font-size:8px;width:100%;text-align:center;color:#666'>MercaRío ERP — "
                                  "página <span class='pageNumber'></span> de <span class='totalPages'></span></div>",
-                 margin={"top": "2cm", "bottom": "2cm", "left": "2cm", "right": "2cm"})
+                 margin={"top": "1.7cm", "bottom": "1.7cm", "left": "1.9cm", "right": "1.9cm"})
         browser.close()
     return pdf_path
 

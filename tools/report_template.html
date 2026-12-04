@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <style>
   @page { size: Letter; }
-  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1a1a1a; }
   h1 { font-size: 16pt; color: #12467f; border-bottom: 2px solid #12467f; padding-bottom: 4px; margin-top: 22px; page-break-after: avoid; }
   h2 { font-size: 12.5pt; color: #12467f; margin: 14px 0 6px; page-break-after: avoid; }
   p, li { text-align: justify; }
@@ -38,6 +38,7 @@
   <p><strong>Trabajo final de semestre</strong></p>
   <p>Asignatura: Fundamentos de Sistemas de Información</p>
   <p>Universidad de Antioquia</p>
+  <p>Docente: Diego Jose Luis Botia Valderrama</p>
   <p style="margin-top:30px">Integrante: {{AUTHOR}}</p>
   <p style="font-size:10pt">Trabajo individual: el integrante asumió los roles de análisis del negocio, backend, frontend, agentes, pruebas y documentación.</p>
   <p style="margin-top:30px">{{DATE}}</p>
@@ -203,7 +204,7 @@ las mismas consultas del dashboard (<code>get_kpis</code>, <code>get_stock_risks
   herramientas no permiten contestar.</li>
   <li><strong>Modo determinista</strong> (sin credencial o si la API falla): un enrutador de intenciones por palabras clave, normalizadas
   sin tildes, elige la herramienta, detecta sucursal y periodo ("Bello", "esta semana") y redacta con plantillas.</li>
-  <li>Ante preguntas fuera del dominio responde explícitamente que no tiene información suficiente (Figura 10).</li>
+  <li>Ante preguntas fuera del dominio responde explícitamente que no tiene información suficiente (Figura 7).</li>
   <li>Cada respuesta lleva el aviso "Respuesta generada por IA…" y la lista de funciones consultadas, para contrastarla con el dashboard.</li>
 </ul>
 
@@ -217,7 +218,7 @@ las mismas consultas del dashboard (<code>get_kpis</code>, <code>get_stock_risks
 </table>
 <p><strong>Mecanismo de interacción.</strong> Un orquestador ejecuta primero al Analista comercial; su salida incluye un
 <em>handoff</em> estructurado (productos en alza y sucursales en caída) que se entrega como contexto al Analista de inventario, el
-cual aumenta la prioridad y la cantidad sugerida de esos productos (Figura 13). Cada ejecución queda registrada en
+cual aumenta la prioridad y la cantidad sugerida de esos productos (Figura 10). Cada ejecución queda registrada en
 <code>agent_runs</code> con las funciones que usó.</p>
 <p><strong>Supervisión humana.</strong> Los agentes solo leen datos. La única escritura posible es crear órdenes en <em>BORRADOR</em>,
 y solo si el usuario lo autoriza; aprobarlas siempre requiere a una persona en el módulo Compras.</p>
@@ -242,10 +243,10 @@ no requiere modificar el código existente.</p>
 comparación de periodos que alimenta la variación de las tarjetas; el Analista de inventario usa el cálculo de riesgo que alimenta
 el nivel de agotamiento. Por eso las cifras de las respuestas de IA coinciden con el dashboard.</p>
 
-<h1 class="page-break">12. Evidencias gráficas de la aplicación funcionando</h1>
+<h1>12. Evidencias gráficas de la aplicación funcionando</h1>
 <p>Capturas generadas con <code>tools/capture_evidence.py</code>, que recorre la aplicación en un navegador real ejecutando las
-operaciones. Incluyen las ocho evidencias mínimas del enunciado y evidencias adicionales de validaciones, interacción entre agentes
-y trazabilidad.</p>
+operaciones. Incluyen las ocho evidencias mínimas del enunciado y tres adicionales recomendadas: una validación, una pregunta
+sin respuesta disponible y la interacción entre los dos agentes.</p>
 {{EVIDENCE}}
 
 <h1>13. Pruebas realizadas y resultados</h1>

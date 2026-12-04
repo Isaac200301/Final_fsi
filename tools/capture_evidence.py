@@ -56,9 +56,6 @@ def run(base: str) -> None:
         page.select_option("[name=category_id]", label="Lácteos")
         page.select_option("[name=supplier_id]", label="Lácteos del Valle S.A.S.")
         page.fill("[name=unit_cost]", "3600")
-        page.fill("[name=unit_price]", "3000")
-        page.click("#modal-form button[type=submit]")
-        shot(page, "03a_validacion_precio_menor_costo")
         page.fill("[name=unit_price]", "4900")
         submit_modal(page)
         page.fill("#p-text", "deslactosada")
@@ -82,19 +79,6 @@ def run(base: str) -> None:
         page.click("#sale-form button[type=submit]")
         shot(page, "04b_validacion_existencias_insuficientes")
 
-        go(page, base, "compras")
-        page.select_option("#po-status", "BORRADOR")
-        page.wait_for_timeout(800)
-        shot(page, "04c_ordenes_compra_borrador")
-        page.click("[data-act=approve] >> nth=0")
-        page.wait_for_timeout(800)
-        page.select_option("#po-status", "PENDIENTE")
-        page.wait_for_timeout(800)
-        page.click("[data-act=receive] >> nth=0")
-        page.select_option("#po-status", "RECIBIDA")
-        page.wait_for_timeout(900)
-        shot(page, "04d_orden_recibida_actualiza_inventario")
-
         go(page, base, "chatbot")
         for question in ["¿Qué productos presentan riesgo de agotamiento?", "¿Qué sucursal tiene el menor nivel de ventas?"]:
             ask_chatbot(page, question)
@@ -110,16 +94,11 @@ def run(base: str) -> None:
             page.evaluate("document.querySelector('#a-result').scrollIntoView()")
             shot(page, name)
 
-        go(page, base, "inventario")
-        page.check("#inv-alerts")
-        shot(page, "08b_inventario_alertas")
-        go(page, base, "bitacora")
-        shot(page, "09_bitacora_trazabilidad")
         go(page, base, "dashboard")
         page.select_option("#f-branch", index=4)
         page.click("#f-apply")
         page.wait_for_timeout(1500)
-        shot(page, "08_dashboard_filtrado_sucursal", full=True)
+        shot(page, "08_dashboard_filtrado_sucursal")
         browser.close()
 
 
