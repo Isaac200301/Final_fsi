@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MercaRío ERP</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">M</span><div><strong>MercaRío</strong><small>ERP inteligente</small></div></div>
+      <nav id="nav">
+        <a href="#/dashboard" data-view="dashboard">Dashboard</a>
+        <a href="#/ventas" data-view="ventas">Ventas</a>
+        <a href="#/inventario" data-view="inventario">Inventario</a>
+        <a href="#/compras" data-view="compras">Compras</a>
+        <a href="#/productos" data-view="productos">Productos</a>
+        <a href="#/proveedores" data-view="proveedores">Proveedores</a>
+        <a href="#/clientes" data-view="clientes">Clientes</a>
+        <a href="#/agentes" data-view="agentes">Agentes IA</a>
+        <a href="#/chatbot" data-view="chatbot">Chatbot</a>
+        <a href="#/bitacora" data-view="bitacora">Bitácora</a>
+      </nav>
+      <div id="ai-status" class="ai-status">Comprobando IA…</div>
+    </aside>
+    <main>
+      <header class="topbar"><h1 id="view-title">Dashboard</h1></header>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="modal"><form method="dialog" id="modal-form"></form></dialog>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
