@@ -152,7 +152,7 @@ HELP_TEXT = ("Puedo responder preguntas sobre: productos más y menos vendidos, 
 def _product_term(text: str) -> str:
     match = re.search(r"(?:precio|existencias|stock|cuesta|cuanto vale|inventario)\s+(?:de la |del |de |tiene |hay de )?(?:el |la |los |las )?([a-z0-9 ]{3,40})", text)
     term = match.group(1) if match else text
-    return re.sub(r"(en|hay|tiene|actual).*$", "", term).strip(" ?¿.")
+    return re.sub(r"\b(en|hay|tiene|actual)\b.*$", "", term).strip(" ?¿.")
 
 
 def build_intents(period: Callable[[str], dict], branch: Callable[[str], dict]) -> list[Intent]:
