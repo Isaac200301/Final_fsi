@@ -39,6 +39,7 @@ class StockRisk:
     supplier: str
     stock: int
     min_stock: int
+    unit_cost: float
     units_sold: int
     avg_daily_demand: float
     coverage_days: float | None
@@ -227,7 +228,7 @@ class AnalyticsService:
             risks.append(StockRisk(
                 branch_id=inv.branch_id, branch=inv.branch.name, product_id=product.id, sku=product.sku,
                 product=product.name, supplier_id=product.supplier_id, supplier=product.supplier.name,
-                stock=inv.quantity, min_stock=product.min_stock, units_sold=units,
+                stock=inv.quantity, min_stock=product.min_stock, unit_cost=_money(product.unit_cost), units_sold=units,
                 avg_daily_demand=round(daily, 2), coverage_days=coverage, incoming_units=pending,
                 status=status, recommended_qty=recommended, priority_score=priority,
             ))
