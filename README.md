@@ -42,8 +42,8 @@ Detalle, diagramas y modelo entidad-relación en [docs/arquitectura.md](docs/arq
 ## Instalación y ejecución
 
 ```bash
-git clone <URL-del-repositorio>
-cd Trabajo_final_FSI
+git clone https://github.com/Isaac200301/Final_fsi.git
+cd Final_fsi
 python -m venv .venv
 # Windows:  .venv\Scripts\activate      Linux/macOS:  source .venv/bin/activate
 pip install -r requirements.txt

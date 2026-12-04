@@ -261,17 +261,18 @@ y trazabilidad.</p>
   <tr><td>IA</td><td>Herramientas inexistentes o con argumentos inválidos; subconjunto de solo lectura; coincidencia con el dashboard; preguntas del enunciado; pregunta sin respuesta; uso y caída del LLM con un doble de prueba; priorización por severidad; handoff; borradores solo con autorización.</td></tr>
   <tr><td>API</td><td>Dashboard completo; periodo invertido (422); mensajes de validación en español; 404; transición inválida (422); reportes CSV; chatbot y agentes por HTTP.</td></tr>
 </table>
-<p>Las pruebas detectaron errores reales del código generado (orden de prioridad que no respetaba la severidad y error 500 ante un
+<p>Las pruebas detectaron errores reales durante el desarrollo (orden de prioridad que no respetaba la severidad y error 500 ante un
 periodo invertido), que se corrigieron antes de la entrega (sección 14).</p>
 
 <h1>14. Uso de herramientas de IA durante el desarrollo</h1>
-<p>Se utilizó <strong>Claude Code</strong> (asistente de programación por terminal) para generar el código del backend, el frontend, las
-pruebas, los datos de demostración y la documentación a partir de instrucciones en lenguaje natural. El historial de prompts y
-decisiones está en <code>docs/historial_prompts.md</code>. Todo el código se revisó, se ejecutó y se validó con pruebas y con
-recorridos en el navegador.</p>
+<p>Como herramienta de apoyo al desarrollo se utilizó <strong>Claude Code</strong>, un asistente de programación por
+terminal. El asistente propuso estructura y código a partir de las instrucciones del autor, y ayudó a redactar pruebas y
+documentación y a depurar errores. El autor definió el problema, el alcance y las decisiones de diseño (escenario ERP, modelo
+de datos, KPI y criterios de los agentes), revisó el código propuesto, ejecutó la aplicación y las pruebas, y validó que los
+resultados fueran correctos. El historial de instrucciones y decisiones está en <code>docs/historial_prompts.md</code>.</p>
 <h2>Evaluación crítica</h2>
 <table>
-  <tr><th>Problema en el código generado</th><th>Detección</th><th>Corrección</th></tr>
+  <tr><th>Problema encontrado en la revisión</th><th>Detección</th><th>Corrección</th></tr>
   <tr><td>El ajuste por tendencia ponía productos BAJO_MINIMO por encima de AGOTADOS, y la fórmula de prioridad permitía que el impacto superara el peso de la severidad.</td><td>Prueba automatizada y revisión de capturas</td><td>Orden por (severidad, impacto) en la fuente y prueba de regresión.</td></tr>
   <tr><td>Un periodo con fecha inicial posterior a la final devolvía error 500.</td><td>Prueba automatizada</td><td>Error 422 con mensaje en español.</td></tr>
   <tr><td>Recomendación contradictoria: liquidar y reabastecer el mismo producto.</td><td>Revisión de coherencia</td><td>Los productos de baja rotación se excluyen del handoff.</td></tr>
@@ -280,8 +281,8 @@ recorridos en el navegador.</p>
   <tr><td>Datos de demostración con ventas en horas futuras.</td><td>Revisión de capturas</td><td>El generador descarta momentos futuros.</td></tr>
   <tr><td>Formulario modal abierto al cambiar de vista.</td><td>Recorrido automatizado</td><td>El enrutador cierra el modal al navegar.</td></tr>
 </table>
-<p>Conclusión: la IA aceleró la escritura del código, pero varios errores solo aparecieron al ejecutar, probar y revisar los
-resultados; la comprensión del código y las pruebas fueron indispensables.</p>
+<p>Conclusión: el asistente fue útil para avanzar rápido, pero no reemplaza la comprensión técnica. Los errores anteriores
+solo aparecieron al revisar, ejecutar y probar; por eso la revisión del código y las pruebas fueron indispensables.</p>
 
 <h1>15. Limitaciones, riesgos y aspectos de seguridad</h1>
 <ul>
