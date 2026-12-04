@@ -136,7 +136,7 @@ abastecimiento, un chatbot, dos agentes de IA y un dashboard analítico para apo
   <tr><td>Persistencia</td><td>SQLite + SQLAlchemy 2.0</td><td>Base relacional sin instalación; el ORM permite migrar a PostgreSQL cambiando la URL de conexión.</td></tr>
   <tr><td>Frontend</td><td>HTML, CSS y JavaScript modular</td><td>Sin paso de compilación: lo sirve el mismo backend, se ejecuta con un solo comando.</td></tr>
   <tr><td>Visualización</td><td>Chart.js 4</td><td>Gráficos interactivos con información emergente.</td></tr>
-  <tr><td>IA</td><td>API de Claude (SDK <code>anthropic</code>) con llamadas a funciones</td><td>El modelo decide qué funciones de negocio consultar; nunca accede directamente a la base de datos.</td></tr>
+  <tr><td>IA</td><td>API de Gemini (Google) con llamadas a funciones; también admite la API de Claude</td><td>El modelo decide qué funciones de negocio consultar; nunca accede directamente a la base de datos.</td></tr>
   <tr><td>Pruebas</td><td>pytest y Playwright</td><td>Pruebas unitarias y de API; recorrido automatizado en navegador para generar las evidencias.</td></tr>
 </table>
 
@@ -197,7 +197,7 @@ las mismas consultas del dashboard (<code>get_kpis</code>, <code>get_stock_risks
 <code>get_top_products</code>, <code>get_pending_purchase_orders</code>, <code>compare_periods</code>, <code>search_products</code>,
 <code>get_latest_agent_reports</code>, entre otras).</p>
 <ul>
-  <li><strong>Modo LLM</strong> (con credencial de la API de Claude): el modelo recibe la pregunta, el historial y los esquemas de las
+  <li><strong>Modo LLM</strong> (con credencial de la API de Gemini): el modelo recibe la pregunta, el historial y los esquemas de las
   herramientas; decide cuáles invocar; el backend las ejecuta sobre la base de datos y devuelve los resultados; el modelo redacta la
   respuesta. El prompt del sistema le prohíbe inventar cifras y le exige responder "No tengo información suficiente…" cuando las
   herramientas no permiten contestar.</li>
@@ -280,6 +280,9 @@ resultados fueran correctos. El historial de instrucciones y decisiones está en
   <tr><td>Búsqueda sensible a tildes y expresión regular defectuosa en el chatbot.</td><td>Prueba manual</td><td>Normalización de texto y corrección de la expresión.</td></tr>
   <tr><td>Datos de demostración con ventas en horas futuras.</td><td>Revisión de capturas</td><td>El generador descarta momentos futuros.</td></tr>
   <tr><td>Formulario modal abierto al cambiar de vista.</td><td>Recorrido automatizado</td><td>El enrutador cierra el modal al navegar.</td></tr>
+  <tr><td>El modelo propuesto para Gemini ya no estaba disponible (error 404).</td><td>Prueba en vivo (el sistema cayó a modo determinista)</td><td>Modelo por defecto actualizado y configurable.</td></tr>
+  <tr><td>Con Gemini, el chatbot respondía preguntas ajenas al negocio con conocimiento general.</td><td>Prueba en vivo</td><td>Prompt del sistema reforzado: declara que no tiene información.</td></tr>
+  <tr><td>Cuota diaria gratuita agotada (429) y error pasajero 503 durante las capturas.</td><td>Indicador de modo y registro del servidor</td><td>Modelo <code>gemini-3.5-flash-lite</code> y reintentos ante 500/503.</td></tr>
 </table>
 <p>Conclusión: el asistente fue útil para avanzar rápido, pero no reemplaza la comprensión técnica. Los errores anteriores
 solo aparecieron al revisar, ejecutar y probar; por eso la revisión del código y las pruebas fueron indispensables.</p>
@@ -290,7 +293,7 @@ solo aparecieron al revisar, ejecutar y probar; por eso la revisión del código
   <li><strong>SQLite</strong>: adecuada para el prototipo, no para alta concurrencia; se recomienda PostgreSQL.</li>
   <li><strong>Rotación de inventario</strong>: reconstruye el inventario inicial y final desde ventas y recepciones, sin considerar ajustes manuales.</li>
   <li><strong>Modelo de lenguaje</strong>: puede interpretar mal una pregunta. Mitigación: herramientas acotadas, prompt que prohíbe inventar cifras, funciones consultadas visibles y avisos de validación humana. Sin credencial, el modo determinista solo entiende las intenciones programadas.</li>
-  <li><strong>Costo y disponibilidad de la API</strong>: si falla, el sistema vuelve al modo determinista y lo informa.</li>
+  <li><strong>Costo y disponibilidad de la API</strong>: el plan gratuito de Gemini limita las solicitudes diarias por modelo. Si la API falla o se agota la cuota, el sistema vuelve al modo determinista y lo informa; los errores pasajeros se reintentan.</li>
   <li><strong>Seguridad aplicada</strong>: validación en servidor de todas las entradas; escape de HTML en el cliente; consultas parametrizadas del ORM (previene inyección SQL); claves solo en <code>.env</code>; datos ficticios; mínimo privilegio para los agentes.</li>
 </ul>
 
@@ -313,7 +316,7 @@ de inicialización con datos de demostración (<code>backend/seed.py</code>), la
   <li>Clonar el repositorio: <code>git clone {{REPO_URL}}</code> y entrar a la carpeta.</li>
   <li>Crear y activar el entorno virtual: <code>python -m venv .venv</code> y <code>.venv\Scripts\activate</code> (Windows).</li>
   <li>Instalar dependencias: <code>pip install -r requirements.txt</code></li>
-  <li>Copiar la configuración: <code>copy .env.example .env</code> (opcional: agregar <code>ANTHROPIC_API_KEY</code> para el modo LLM).</li>
+  <li>Copiar la configuración: <code>copy .env.example .env</code> (opcional: agregar <code>GOOGLE_API_KEY</code> para el modo LLM).</li>
   <li>Crear la base y cargar los datos: <code>python -m backend.seed --reset</code></li>
   <li>Ejecutar: <code>uvicorn backend.app.main:app --reload</code> y abrir <code>http://127.0.0.1:8000</code> (API en <code>/docs</code>).</li>
   <li>Ejecutar las pruebas: <code>pytest</code></li>

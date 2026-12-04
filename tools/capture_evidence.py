@@ -31,6 +31,13 @@ def go(page: Page, base: str, route: str) -> None:
     page.wait_for_timeout(1200)
 
 
+def ask_chatbot(page: Page, question: str) -> None:
+    """Envía la pregunta y espera a que el botón se reactive (respuesta completa, LLM o determinista)."""
+    page.fill("#chat-input", question)
+    page.click("#chat-form button")
+    page.wait_for_selector("#chat-form button:disabled", state="detached", timeout=180000)
+    page.wait_for_timeout(500)
+
 def run(base: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
@@ -90,14 +97,9 @@ def run(base: str) -> None:
 
         go(page, base, "chatbot")
         for question in ["¿Qué productos presentan riesgo de agotamiento?", "¿Qué sucursal tiene el menor nivel de ventas?"]:
-            page.fill("#chat-input", question)
-            page.click("#chat-form button")
-            page.wait_for_selector(".msg.bot >> text=Funciones de negocio", timeout=180000)
-            page.wait_for_timeout(500)
+            ask_chatbot(page, question)
         shot(page, "05a_chatbot_consultas")
-        page.fill("#chat-input", "¿Cuál es la capital de Francia?")
-        page.click("#chat-form button")
-        page.wait_for_timeout(4000)
+        ask_chatbot(page, "¿Cuál es la capital de Francia?")
         shot(page, "05b_chatbot_sin_informacion")
 
         for agent, name in [("inventory", "06_agente_inventario"), ("commercial", "07_agente_comercial"),

@@ -37,7 +37,7 @@ Detalle, diagramas y modelo entidad-relación en [docs/arquitectura.md](docs/arq
 ## Requisitos
 
 - Python 3.11 o superior (probado con 3.12)
-- Opcional: credencial de la API de Claude (Anthropic) para el modo LLM
+- Opcional: clave de la API de Gemini (Google AI Studio) o de Claude (Anthropic) para el modo LLM
 
 ## Instalación y ejecución
 
@@ -57,15 +57,21 @@ Abrir **http://127.0.0.1:8000**. La documentación interactiva de la API está e
 ### Activar el modo LLM (opcional)
 
 Sin credencial, el chatbot y los agentes funcionan en **modo determinista**: usan exactamente las mismas funciones de
-negocio y redactan con plantillas. Para que Claude redacte las respuestas y elija qué funciones consultar, edite `.env`:
+negocio y redactan con plantillas. Para que un modelo de lenguaje redacte las respuestas y elija qué funciones
+consultar, edite `.env` con uno de los dos proveedores soportados:
 
 ```
-ANTHROPIC_API_KEY=su_clave
-LLM_MODEL=claude-opus-5-5
+# Gemini (Google)                      # o bien Claude (Anthropic)
+LLM_PROVIDER=gemini                    LLM_PROVIDER=anthropic
+GOOGLE_API_KEY=su_clave                ANTHROPIC_API_KEY=su_clave
+LLM_MODEL=gemini-3.5-flash-lite        LLM_MODEL=claude-opus-5-5
 ```
 
 La clave nunca se sube al repositorio (`.env` está en `.gitignore`). Si la API falla, el sistema vuelve al modo
-determinista y lo informa en la respuesta.
+determinista y lo informa en la respuesta. Los errores pasajeros (500/503) se reintentan dos veces.
+
+Nota sobre el plan gratuito de Gemini: cada modelo tiene un límite diario de solicitudes (por ejemplo, 20 por día).
+Al agotarse, la API responde 429 y el sistema sigue funcionando en modo determinista hasta que la cuota se renueve.
 
 ## Pruebas
 
@@ -73,9 +79,10 @@ determinista y lo informa en la respuesta.
 pytest
 ```
 
-54 pruebas: fórmulas de KPI verificadas contra valores calculados a mano, flujos de venta y compra (incluida la
+64 pruebas: fórmulas de KPI verificadas contra valores calculados a mano, flujos de venta y compra (incluida la
 atomicidad y las transiciones de estado inválidas), chatbot (intenciones, preguntas sin respuesta, uso y caída del LLM),
-agentes (priorización, handoff, borradores solo con autorización) y API (validaciones en español, 404, 422, CSV).
+agentes (priorización, handoff, borradores solo con autorización), proveedor Gemini (adaptación de esquemas, ciclo de
+llamadas a funciones, errores 403/429/503 y reintentos, con respuestas HTTP simuladas) y API (validaciones en español, 404, 422, CSV).
 
 ### Capturas de evidencia
 
@@ -101,7 +108,7 @@ backend/
     services/      lógica de negocio, analítica, KPI y reportes
     ai/
       tools/       registro de herramientas (function calling) sobre los servicios
-      llm/         contrato del motor de lenguaje e implementación con Claude
+      llm/         contrato del motor de lenguaje, fábrica e implementaciones (Gemini y Claude)
       agents/      agente base, analista de inventario, analista comercial, orquestador
       chatbot/     servicio del chatbot y enrutador de intenciones
     api/           dependencias, rutas REST y traducción de errores

@@ -45,17 +45,17 @@ flowchart TB
 sequenceDiagram
   actor U as Usuario
   participant C as ChatbotService
-  participant L as Claude (si hay credencial)
+  participant L as LLM: Gemini o Claude (si hay credencial)
   participant T as ToolRegistry
   participant A as AnalyticsService
   U->>C: pregunta en lenguaje natural
   alt Modo LLM
     C->>L: pregunta + historial + esquemas de herramientas
-    L->>C: tool_use(get_stock_risks, {...})
+    L->>C: llamada a función get_stock_risks({...})
     C->>T: execute()
     T->>A: consulta real a la base de datos
     A-->>C: datos
-    C->>L: tool_result
+    C->>L: resultado de la función
     L-->>C: respuesta redactada con los datos
   else Modo determinista (sin credencial o si el LLM falla)
     C->>C: enrutador de intenciones por palabras clave
