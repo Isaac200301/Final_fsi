@@ -16,6 +16,7 @@ CRITERIA = [
     "− existencias − unidades ya pedidas (órdenes en BORRADOR o PENDIENTE).",
 ]
 RISING_DEMAND_BOOST = 0.2  # +20 % de cantidad para productos en tendencia creciente
+SEVERITY = {"AGOTADO": 3, "BAJO_MINIMO": 2, "RIESGO": 1}
 
 
 class InventoryAnalystAgent(BaseAgent):
@@ -42,7 +43,8 @@ class InventoryAnalystAgent(BaseAgent):
                 risk["recommended_qty"] = round(risk["recommended_qty"] * (1 + RISING_DEMAND_BOOST))
                 risk["priority_score"] = round(risk["priority_score"] * (1 + RISING_DEMAND_BOOST), 2)
                 risk["tendencia_alza_pct"] = rising[risk["product_id"]]
-        risks.sort(key=lambda r: r["priority_score"], reverse=True)
+        # La severidad manda (criterio 1); el ajuste por tendencia solo reordena dentro del mismo nivel.
+        risks.sort(key=lambda r: (SEVERITY[r["status"]], r["priority_score"]), reverse=True)
 
         proposals = self._group_by_supplier(risks)
         counts = defaultdict(int)

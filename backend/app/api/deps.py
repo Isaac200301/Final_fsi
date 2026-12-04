@@ -2,6 +2,7 @@
 from datetime import date
 
 from fastapi import Depends, Query
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from backend.app.ai.agents.commercial_agent import CommercialAnalystAgent
@@ -15,6 +16,8 @@ from backend.app.ai.tools.registry import ToolRegistry
 from backend.app.core.clock import Clock, SystemClock
 from backend.app.core.config import Settings, get_settings
 from backend.app.core.database import get_db
+from backend.app.core.exceptions import BusinessRuleError
+from backend.app.api.errors import translate
 from backend.app.schemas.common import PeriodFilter
 from backend.app.services.analytics import AnalyticsService
 from backend.app.services.audit import AuditService
@@ -43,7 +46,10 @@ def get_period(start: date | None = Query(None), end: date | None = Query(None),
         data["start"] = start
     if end:
         data["end"] = end
-    return PeriodFilter(**data)
+    try:
+        return PeriodFilter(**data)
+    except ValidationError as exc:
+        raise BusinessRuleError("; ".join(translate(e) for e in exc.errors())) from exc
 
 
 def get_audit(db: Session = Depends(get_db), clock: Clock = Depends(get_clock)) -> AuditService:
